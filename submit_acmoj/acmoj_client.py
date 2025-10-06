@@ -62,6 +62,9 @@ class ACMOJClient:
     def get_submission_detail(self, submission_id: int) -> Optional[Dict]:
         return self._make_request("GET", f"/submission/{submission_id}")
 
+    def abort_submission(self, submission_id: int) -> Optional[Dict]:
+        return self._make_request("POST", f"/submission/{submission_id}/abort")
+
 def main():
     parser = argparse.ArgumentParser(description="ACMOJ API Command Line Client")
     parser.add_argument("--token", help="ACMOJ Access Token", default=os.environ.get("ACMOJ_TOKEN"))
@@ -76,6 +79,10 @@ def main():
     # Sub-command for checking submission status
     status_parser = subparsers.add_parser("status", help="Check submission status")
     status_parser.add_argument("--submission-id", type=int, required=True, help="Submission ID")
+
+    # Sub-command for aborting a submission
+    abort_parser = subparsers.add_parser("abort", help="Abort a pending submission (does not count towards limit)")
+    abort_parser.add_argument("--submission-id", type=int, required=True, help="Submission ID")
     
     args = parser.parse_args()
     
@@ -89,6 +96,8 @@ def main():
         result = client.submit_git(args.problem_id, args.git_url)
     elif args.command == "status":
         result = client.get_submission_detail(args.submission_id)
+    elif args.command == "abort":
+        result = client.abort_submission(args.submission_id)
     
     if result:
         print(json.dumps(result))
